@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aya | إدارة النتائج</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Arial;background:#eef2f7;margin:0;color:#1e293b}
+header{background:#0f172a;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{color:#38bdf8}
+.container{max-width:1000px;margin:auto;padding:20px}
+h1{text-align:center;color:#2563eb;margin:10px 0 5px;font-size:30px}
+.sub{text-align:center;color:#64748b;margin-bottom:20px}
+.flex{display:flex;gap:20px;align-items:flex-start}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.06);flex:1}
+.card h2{text-align:center;margin-top:0}
+label{font-weight:bold;display:block;margin:12px 0 5px;font-size:14px}
+input{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:10px;text-align:center;font-size:15px;outline:none}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;color:#fff;font-weight:bold;font-size:16px;cursor:pointer;margin-top:12px}
+.blue{background:#2563eb}
+.green{background:#059669}
+.student{background:#f8fafc;border:1px solid #eef2f7;padding:11px;border-radius:10px;margin:8px 0;text-align:center;font-size:14px}
+.success{color:#16a34a;font-weight:bold}
+.fail{color:#dc2626;font-weight:bold}
+.box{background:#e0f2fe;padding:15px;border-radius:12px;font-weight:bold;text-align:center;margin-top:15px;display:none}
+@media(max-width:700px){.flex{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header><span>Aya | إدارة النتائج</span><span>🎓</span></header>
+
+<div class="container">
+<h1>نظام إدارة النتائج</h1>
+<p class="sub">أضيفي طالب، وفعّلي لجنة الرأفة للطلاب المتعثرين</p>
+
+<div class="flex">
+<!-- إضافة طالب -->
+<div class="card">
+<h2>إضافة طالب جديد</h2>
+<label>اسم الطالب</label>
+<input id="name" placeholder="مثال: آية">
+<div class="row">
+<div><label>المادة 1</label><input id="g1" type="number" placeholder="0-100"></div>
+<div><label>المادة 2</label><input id="g2" type="number" placeholder="0-100"></div>
+<div><label>المادة 3</label><input id="g3" type="number" placeholder="0-100"></div>
+</div>
+<label>نسبة الحضور %</label>
+<input id="att" type="number" placeholder="0-100">
+<button class="btn blue" onclick="addStudent()">إضافة طالب</button>
+<button class="btn green" onclick="activateRafa()">تفعيل لجنة الرأفة</button>
+<div class="box" id="rafaBox"></div>
+</div>
+
+<!-- قائمة الطلاب -->
+<div class="card">
+<h2>قائمة الطلاب</h2>
+<div id="list"></div>
+</div>
+</div>
+</div>
+
+<script>
+class Student {
+  constructor(id, name, grades, attendance) {
+    this.id=id; this.name=name; this.grades=grades; this.attendance=attendance;
+  }
+  getAverage(){ return this.grades.reduce((a,b)=>a+b,0)/this.grades.length; }
+  getGrade(){
+    const av=this.getAverage();
+    if(av>=90) return 'A';
+    else if(av>=80) return 'B';
+    else if(av>=70) return 'C';
+    else if(av>=60) return 'D';
+    else if(av>=50) return 'E';
+    else return 'F';
+  }
+  getFinalResult(){
+    if(this.getAverage()>=50 && this.attendance>=75) return 'ناجح';
+    else return 'يحتاج مراجعة';
+  }
+}
+
+// بيانات زميلك الأصلية
+let studentsList=[
+  new Student(1,'شيماء',[88,92,85],96),
+  new Student(2,'أحمد',[75,68,72],80),
+  new Student(3,'ايمان',[45,42,48],88),
+  new Student(4,'علاء',[40,44,41],90),
+];
+
+function render(){
+  document.getElementById('list').innerHTML = studentsList.map(s=>`
+  <div class="student">${s.name} | متوسط: ${s.getAverage().toFixed(2)} | تقدير: ${s.getGrade()} | حضور: ${s.attendance}% | نتيجة: <span class="${s.getFinalResult()==='ناجح'?'success':'fail'}">${s.getFinalResult()}</span></div>
+  `).join('');
+}
+render();
+
+function addStudent(){
+  const name=document.getElementById('name').value.trim();
+  const g1=+document.getElementById('g1').value;
+  const g2=+document.getElementById('g2').value;
+  const g3=+document.getElementById('g3').value;
+  const att=+document.getElementById('att').value;
+  if(!name || !g1 || !g2 || !g3 || !att){ alert('املي كل الخانات'); return; }
+  studentsList.push(new Student(studentsList.length+1, name, [g1,g2,g3], att));
+  render();
+  document.getElementById('name').value=''; document.getElementById('g1').value=''; document.getElementById('g2').value=''; document.getElementById('g3').value=''; document.getElementById('att').value='';
+}
+
+function activateRafa(){
+  const failed = studentsList.filter(s=>{ const a=s.getAverage(); return a>=40 && a<=49; });
+  if(failed.length===0){
+    const box=document.getElementById('rafaBox');
+    box.style.display='block';
+    box.innerHTML='درع الحماية: لا يوجد متعثرون - المتوسط = 0';
+    return;
+  }
+  // +5 درجات للمتعثرين
+  studentsList = studentsList.map(s=>{
+    const a=s.getAverage();
+    if(a>=40 && a<=49){
+      return new Student(s.id, s.name, s.grades.map(g=>g+5), s.attendance);
+    }
+    return s;
+  });
+  render();
+  const after = studentsList.filter(s=> failed.map(f=>f.id).includes(s.id));
+  const total = after.reduce((acc,s)=>acc+s.getAverage(),0);
+  const finalAvg = total / after.length;
+  const box=document.getElementById('rafaBox');
+  box.style.display='block';
+  box.innerHTML=`تم تفعيل الرأفة ✅<br>المتعثرون: ${failed.map(s=>s.name).join(' - ')}<br>متوسط المتعثرين بعد التعديل: ${finalAvg.toFixed(2)}`;
+  console.log('متوسط المتعثرين بعد التعديل:', finalAvg.toFixed(2));
+}
+</script>
+</body>
+</html>
